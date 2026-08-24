@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnostic Results - AI Healthcare Diagnostic System</title>
+    <!-- Google Fonts & FontAwesome 6 Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Top Header Navigation -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="brand">
+                <div class="brand-icon futuristic-glow">
+                    <i class="fa-solid fa-microchip"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>AI Healthcare Diagnostic System</h1>
+                    <p><i class="fa-solid fa-dna"></i> Neural ML Bio-Symptom Analysis</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <a href="{{ url_for('index') }}" class="btn btn-secondary btn-sm">
+                    <i class="fa-solid fa-arrows-rotate"></i> New Scan
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-container result-page-container">
+
+        <!-- Medical Disclaimer Banner -->
+        <div class="disclaimer-banner futuristic-border">
+            <div class="disclaimer-icon">
+                <i class="fa-solid fa-shield-virus"></i>
+            </div>
+            <div class="disclaimer-content">
+                <strong>Important Medical Notice:</strong>
+                <span>This AI Healthcare Diagnostic System report is generated for educational reference and triage assistance only. It is not a substitute for professional medical diagnosis. Consult a qualified physician for clinical evaluation.</span>
+            </div>
+        </div>
+
+        <!-- Result Overview Grid -->
+        <div class="result-layout">
+
+            <!-- Primary Diagnosis Banner Card -->
+            <div class="card result-hero-card futuristic-card">
+                <div class="hero-top">
+                    <div class="hero-tag">
+                        <i class="fa-solid fa-robot fa-bounce"></i> QUANTUM AI PREDICTION MATRIX
+                    </div>
+                    <span class="risk-badge risk-{{ prediction.risk_level | lower }} futuristic-pill">
+                        {{ prediction.risk_level }} Risk
+                    </span>
+                </div>
+
+                <h1 class="hero-title">{{ prediction.disease }}</h1>
+                <p class="hero-description">{{ prediction.description }}</p>
+
+                <!-- Model Confidence Progress Bar -->
+                <div class="confidence-container">
+                    <div class="confidence-header">
+                        <span><i class="fa-solid fa-wave-square"></i> Neural Model Confidence Match</span>
+                        <span class="confidence-pct">{{ prediction.confidence }}%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill futuristic-fill" style="width: {{ prediction.confidence }}%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Two Column Layout: Precautions & Differential Diagnoses -->
+            <div class="result-details-grid">
+
+                <!-- Left Column: Precautions & Medicine Suggestions -->
+                <div class="result-main-column">
+
+                    <!-- Recommended Medical Precautions -->
+                    <div class="card precautions-card">
+                        <div class="card-header-styled">
+                            <div class="header-icon icon-blue futuristic-glow">
+                                <i class="fa-solid fa-fingerprint"></i>
+                            </div>
+                            <div>
+                                <h3>Protocol Precautions & Actions</h3>
+                                <p>Targeted medical recommendations for {{ prediction.disease }}</p>
+                            </div>
+                        </div>
+
+                        <ul class="precautions-list">
+                            {% for precaution in prediction.precautions %}
+                            <li>
+                                <i class="fa-solid fa-shield-halved"></i>
+                                <span>{{ precaution }}</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <!-- Suggested Therapeutic & OTC Medications Card -->
+                    {% if prediction.medicines %}
+                    <div class="card medicines-card">
+                        <div class="card-header-styled">
+                            <div class="header-icon icon-purple futuristic-glow">
+                                <i class="fa-solid fa-capsules"></i>
+                            </div>
+                            <div>
+                                <h3>Suggested Therapeutic & OTC Medications</h3>
+                                <p>Pharmaceutical references from A-Z Medicines Dataset</p>
+                            </div>
+                        </div>
+
+                        <div class="medicines-warning-banner">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <span><strong>Rx Disclaimer:</strong> Medications listed are for clinical reference only. Always consult a licensed doctor or pharmacist before purchasing or administering any prescription (Rx) or OTC medication.</span>
+                        </div>
+
+                        <div class="medicines-list">
+                            {% for med in prediction.medicines %}
+                            <div class="medicine-item">
+                                <div class="med-top">
+                                    <span class="med-name"><i class="fa-solid fa-pills"></i> {{ med.name }}</span>
+                                    <span class="med-badge med-{{ med.type | lower }}">{{ med.type }}</span>
+                                </div>
+                                <div class="med-composition">
+                                    <span class="comp-label">Active Composition:</span> {{ med.composition }}
+                                </div>
+                                <div class="med-note">
+                                    <i class="fa-solid fa-circle-info"></i> {{ med.note }}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                </div>
+
+                <!-- Right Column: Differential Diagnoses & Evaluated Symptoms -->
+                <div class="result-side-column">
+
+                    <!-- Differential Diagnoses -->
+                    {% if differential_diagnoses %}
+                    <div class="card differential-card">
+                        <div class="card-header-styled">
+                            <div class="header-icon icon-amber futuristic-glow">
+                                <i class="fa-solid fa-diagram-project"></i>
+                            </div>
+                            <div>
+                                <h3>Differential Diagnoses</h3>
+                                <p>Top alternative matches</p>
+                            </div>
+                        </div>
+
+                        <div class="differential-list">
+                            {% for diff in differential_diagnoses %}
+                            <div class="differential-item">
+                                <div class="diff-info">
+                                    <span class="diff-name">{{ diff.disease }}</span>
+                                    <span class="risk-badge risk-{{ diff.risk_level | lower }} small">{{ diff.risk_level }}</span>
+                                </div>
+                                <div class="diff-bar-container">
+                                    <div class="diff-bar-fill futuristic-fill" style="width: {{ diff.confidence }}%;"></div>
+                                    <span class="diff-pct">{{ diff.confidence }}%</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Evaluated Symptoms Summary Card -->
+                    <div class="card summary-card">
+                        <div class="card-header-styled">
+                            <div class="header-icon icon-green futuristic-glow">
+                                <i class="fa-solid fa-laptop-medical"></i>
+                            </div>
+                            <div>
+                                <h3>Scanned Bio-Markers</h3>
+                                <p>{{ total_symptoms_selected }} symptom{% if total_symptoms_selected > 1 %}s{% endif %} evaluated</p>
+                            </div>
+                        </div>
+
+                        <div class="evaluated-tags">
+                            {% for symptom in matched_symptoms %}
+                            <span class="symptom-tag futuristic-tag">
+                                <i class="fa-solid fa-atom"></i> {{ symptom.name }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Page Action Buttons -->
+            <div class="page-action-bar">
+                <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                    <i class="fa-solid fa-arrows-rotate"></i> Perform New Scan
+                </a>
+                <button type="button" class="btn btn-primary futuristic-btn" onclick="window.print();">
+                    <i class="fa-solid fa-print"></i> Export Medical Report
+                </button>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <p>AI Healthcare Diagnostic System &copy; 2026 | Powered by Neural ML Core & scikit-learn</p>
+    </footer>
+</body>
+</html>

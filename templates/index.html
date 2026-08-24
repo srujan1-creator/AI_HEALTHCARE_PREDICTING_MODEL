@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Healthcare Diagnostic System - Quantum ML Matrix</title>
+    <!-- Google Fonts & FontAwesome 6 Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Top Header Navigation -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="brand">
+                <div class="brand-icon futuristic-glow">
+                    <i class="fa-solid fa-microchip"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>AI Healthcare Diagnostic System</h1>
+                    <p><i class="fa-solid fa-dna"></i> Neural ML Bio-Symptom Analysis</p>
+                </div>
+            </div>
+            <div class="header-badge futuristic-badge">
+                <i class="fa-solid fa-atom fa-spin-pulse"></i> AI Neural Matrix v2.0
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-container">
+
+        <!-- Medical Disclaimer Banner -->
+        <div class="disclaimer-banner futuristic-border">
+            <div class="disclaimer-icon">
+                <i class="fa-solid fa-shield-virus"></i>
+            </div>
+            <div class="disclaimer-content">
+                <strong>Important Medical Notice:</strong>
+                <span>This AI Healthcare Diagnostic System utilizes machine learning triage models for educational & preliminary assessment purposes only. Always consult a certified clinical professional for official diagnosis and treatment.</span>
+            </div>
+        </div>
+
+        <!-- Symptom Form Container -->
+        <form action="{{ url_for('predict') }}" method="POST" id="symptomForm" class="symptom-form-wrapper">
+            <section class="panel panel-symptoms-full futuristic-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2><i class="fa-solid fa-crosshairs text-glow"></i> Select Bio-Symptoms for Scanning</h2>
+                        <p class="panel-subtitle">Check all symptoms currently present to trigger a Random Forest Neural Scan.</p>
+                    </div>
+                    <span class="selection-count futuristic-pill" id="selectionCount">0 selected</span>
+                </div>
+
+                <!-- Error Alert Box -->
+                {% if error %}
+                <div class="alert-box error">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span>{{ error }}</span>
+                </div>
+                {% endif %}
+
+                <!-- Search & Filter Controls -->
+                <div class="filter-controls">
+                    <div class="search-box">
+                        <i class="fa-solid fa-satellite-dish"></i>
+                        <input type="text" id="symptomSearch" placeholder="Filter symptoms (e.g. fever, cough, chest pain, rash)...">
+                    </div>
+
+                    <div class="category-tabs" id="categoryTabs">
+                        <button type="button" class="cat-btn active" data-category="all"><i class="fa-solid fa-network-wired"></i> All Categories</button>
+                        {% for cat in categories.keys() %}
+                        <button type="button" class="cat-btn" data-category="{{ cat }}">{{ cat }}</button>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Symptom Checkboxes Grid -->
+                <div class="symptoms-grid" id="symptomsList">
+                    {% for symptom in symptoms %}
+                    <label class="symptom-card" data-category="{{ symptom.category }}" data-name="{{ symptom.name | lower }}">
+                        <input type="checkbox" name="symptoms" value="{{ symptom.id }}" class="symptom-checkbox">
+                        <div class="checkbox-custom">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+                        <div class="symptom-info">
+                            <span class="symptom-title">{{ symptom.name }}</span>
+                            <span class="symptom-cat-tag">{{ symptom.category }}</span>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+
+                <!-- Action Button Bar -->
+                <div class="action-bar-full">
+                    <button type="button" class="btn btn-secondary" id="clearBtn">
+                        <i class="fa-solid fa-arrows-rotate"></i> Reset Selection
+                    </button>
+                    <button type="submit" class="btn btn-primary btn-lg futuristic-btn" id="analyzeBtn" disabled>
+                        <i class="fa-solid fa-brain fa-beat-fade"></i> Execute AI Diagnostic Scan <i class="fa-solid fa-bolt"></i>
+                    </button>
+                </div>
+            </section>
+        </form>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <p>AI Healthcare Diagnostic System &copy; 2026 | Powered by Neural ML Core & scikit-learn</p>
+    </footer>
+
+    <!-- Client Interactive Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkboxes = document.querySelectorAll('.symptom-checkbox');
+            const selectionCount = document.getElementById('selectionCount');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const searchInput = document.getElementById('symptomSearch');
+            const catBtns = document.querySelectorAll('.cat-btn');
+            const symptomCards = document.querySelectorAll('.symptom-card');
+
+            let currentCategory = 'all';
+
+            function updateSelectionState() {
+                const checked = document.querySelectorAll('.symptom-checkbox:checked');
+                const count = checked.length;
+                selectionCount.textContent = `${count} selected`;
+                analyzeBtn.disabled = count === 0;
+            }
+
+            checkboxes.forEach(cb => {
+                cb.addEventListener('change', updateSelectionState);
+            });
+
+            function filterSymptoms() {
+                const query = searchInput.value.trim().toLowerCase();
+                symptomCards.forEach(card => {
+                    const name = card.getAttribute('data-name');
+                    const category = card.getAttribute('data-category');
+                    const matchesCategory = currentCategory === 'all' || category === currentCategory;
+                    const matchesSearch = name.includes(query);
+
+                    if (matchesCategory && matchesSearch) {
+                        card.classList.remove('hidden');
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                });
+            }
+
+            searchInput.addEventListener('input', filterSymptoms);
+
+            catBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    catBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentCategory = btn.getAttribute('data-category');
+                    filterSymptoms();
+                });
+            });
+
+            clearBtn.addEventListener('click', () => {
+                checkboxes.forEach(cb => cb.checked = false);
+                searchInput.value = '';
+                currentCategory = 'all';
+                catBtns.forEach(b => b.classList.remove('active'));
+                document.querySelector('.cat-btn[data-category="all"]').classList.add('active');
+                filterSymptoms();
+                updateSelectionState();
+            });
+        });
+    </script>
+</body>
+</html>
